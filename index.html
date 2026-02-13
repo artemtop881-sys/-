@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Security Message</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        :root {
+            --bg: #0e1621;
+            --bg2: #17212b;
+            --bg3: #1e2b36;
+            --input: #202b36;
+            --accent: #2a6df4;
+            --text: #fff;
+            --text2: #8e9aa6;
+            --border: #1e2b36;
+            --online: #30db5b;
+            --gold: #ffd60a;
+        }
+
+        body {
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone {
+            width: 100%;
+            max-width: 400px;
+            height: 780px;
+            background: var(--bg);
+            border-radius: 36px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #2a2f35;
+        }
+
+        /* АВТОРИЗАЦИЯ */
+        .auth-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 32px;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: var(--accent);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            font-size: 50px;
+            color: white;
+        }
+
+        .title {
+            color: var(--text);
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 16px;
+            background: var(--input);
+            border: none;
+            border-radius: 16px;
+            color: var(--text);
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .link {
+            color: var(--accent);
+            text-align: center;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ОСНОВНОЙ ЭКРАН */
+        .main-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .header {
+            background: var(--bg2);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            color: var(--text);
+            font-size: 24px;
+        }
+
+        .tabs {
+            display: flex;
+            padding: 8px 16px;
+            gap: 10px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: var(--text2);
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .search {
+            padding: 12px 16px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-box {
+            background: var(--input);
+            border-radius: 24px;
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            color: var(--text2);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            width: 100%;
+            outline: none;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            gap: 14px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .online {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: var(--online);
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+        }
+
+        .verified {
+            color: var(--accent);
+            font-size: 16px;
+            margin-left: 4px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            color: var(--text);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-username {
+            color: var(--text2);
+            font-size: 13px;
+        }
+
+        .badge {
+            background: var(--gold);
+            color: black;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        /* ЧАТ */
+        .chat-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            background: var(--bg2);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back {
+            color: var(--accent);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: var(--bg3);
+            color: var(--text);
+            align-self: flex-start;
+        }
+
+        .message.outgoing {
+            background: var(--accent);
+            align-self: flex-end;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: var(--text2);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .input-area {
+            padding: 12px 16px;
+            background: var(--bg2);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 14px;
+            background: var(--input);
+            border: none;
+            border-radius: 24px;
+            color: var(--text);
+        }
+
+        .input-area i {
+            color: var(--accent);
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        /* ПРОФИЛЬ */
+        .profile-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .profile-header {
+            background: var(--bg2);
+            padding: 24px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .big-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            border: 3px solid var(--accent);
+        }
+
+        .profile-name {
+            color: var(--text);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .profile-username {
+            color: var(--accent);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .balance {
+            background: var(--gold);
+            color: black;
+            padding: 8px 16px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .profile-bio {
+            color: var(--text);
+            padding: 16px;
+            background: var(--bg3);
+            border-radius: 12px;
+            margin: 16px 16px 0;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        /* НАСТРОЙКИ */
+        .settings-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .settings-header {
+            padding: 16px;
+            background: var(--bg2);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .themes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .theme {
+            aspect-ratio: 1;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .theme:hover {
+            border-color: white;
+        }
+
+        /* МОДАЛКИ */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--bg2);
+            border-radius: 28px;
+            padding: 28px;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .modal-content button {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .modal-content select,
+        .modal-content input {
+            width: 100%;
+            padding: 14px;
+            background: var(--input);
+            border: none;
+            border-radius: 12px;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .gold-btn {
+            background: var(--gold) !important;
+            color: black !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone" id="app">
+        <!-- ЭКРАН ВХОДА -->
+        <div id="authScreen" class="auth-screen">
+            <div class="logo"><i class="fas fa-shield-hal"></i></div>
+            <div class="title">SECURITY</div>
+            
+            <div id="loginForm">
+                <input type="text" id="loginUsername" class="input" placeholder="Логин или @юзернейм">
+                <input type="password" id="loginPassword" class="input" placeholder="Пароль">
+                <button class="btn" onclick="login()">ВОЙТИ</button>
+                <div class="link" onclick="showRegister()">Создать аккаунт</div>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <input type="text" id="regName" class="input" placeholder="Имя">
+                <input type="text" id="regUsername" class="input" placeholder="@юзернейм">
+                <input type="password" id="regPassword" class="input" placeholder="Пароль">
+                <textarea id="regBio" class="input" placeholder="О себе" rows="3"></textarea>
+                <button class="btn" onclick="register()">СОЗДАТЬ</button>
+                <div class="link" onclick="showLogin()">Уже есть аккаунт</div>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЙ ЭКРАН -->
+        <div id="mainScreen" class="main-screen hidden">
+            <div class="header">
+                <h1><i class="fas fa-shield-hal"></i> SECURITY</h1>
+                <i class="fas fa-cog" style="color: var(--text2); font-size: 22px; cursor: pointer;" onclick="openSettings()"></i>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('users', this)"><i class="fas fa-users"></i> Люди</button>
+                <button class="tab" onclick="switchTab('chats', this)"><i class="fas fa-comment"></i> Чаты</button>
+            </div>
+
+            <div class="search">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Поиск..." onkeyup="searchUsers()">
+                </div>
+            </div>
+
+            <div class="content" id="usersList"></div>
+            <div class="content hidden" id="chatsList"></div>
+        </div>
+
+        <!-- ЭКРАН ЧАТА -->
+        <div id="chatScreen" class="chat-screen hidden">
+            <div class="chat-header">
+                <div class="back" onclick="closeChat()"><i class="fas fa-arrow-left"></i></div>
+                <div class="avatar" id="chatAvatar">U</div>
+                <div>
+                    <div style="color: var(--text); font-weight: 600;" id="chatName">Пользователь</div>
+                    <div style="color: var(--text2); font-size: 13px;" id="chatStatus">онлайн</div>
+                </div>
+            </div>
+            <div class="messages" id="messages"></div>
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <i class="fas fa-paper-plane" onclick="sendMessage()"></i>
+            </div>
+        </div>
+
+        <!-- ЭКРАН ПРОФИЛЯ -->
+        <div id="profileScreen" class="profile-screen hidden">
+            <div class="settings-header">
+                <div class="back" onclick="closeProfile()"><i class="fas fa-arrow-left"></i></div>
+                <h2 style="color: var(--text);">Профиль</h2>
+            </div>
+            <div class="profile-header">
+                <div class="big-avatar" id="profileAvatar" onclick="changeAvatar()">U</div>
+                <div class="profile-name" id="profileName">
+                    Username
+                    <span id="verifiedBadge" class="hidden"><i class="fas fa-check-circle" style="color: var(--accent);"></i></span>
+                </div>
+                <div class="profile-username" id="profileUsername">@username</div>
+                <div class="balance"><i class="fas fa-star"></i> <span id="balance">0</span></div>
+                <div class="profile-bio" id="profileBio">Привет!</div>
+            </div>
+            <div class="settings-item" onclick="changeName()"><span>Имя</span><span style="color: var(--text);" id="settingsName">Username</span></div>
+            <div class="settings-item" onclick="changeUsername()"><span>Юзернейм</span><span style="color: var(--accent);" id="settingsUsername">@username</span></div>
+            <div class="settings-item" onclick="changeBio()"><span>О себе</span><span style="color: var(--text2);" id="settingsBio">Привет!</span></div>
+        </div>
+
+        <!-- ЭКРАН НАСТРОЕК -->
+        <div id="settingsScreen" class="settings-screen hidden">
+            <div class="settings-header">
+                <div class="back" onclick="closeSettings()"><i class="fas fa-arrow-left"></i></div>
+                <h2 style="color: var(--text);">Настройки</h2>
+            </div>
+            <div style="padding: 16px;">
+                <div style="color: var(--text2); margin-bottom: 12px;">ТЕМЫ</div>
+                <div class="themes">
+                    <div class="theme" onclick="setTheme('neon-blue')" style="background: #2a6df4;"></div>
+                    <div class="theme" onclick="setTheme('neon-red')" style="background: #ef4444;"></div>
+                    <div class="theme" onclick="setTheme('neon-green')" style="background: #10b981;"></div>
+                    <div class="theme" onclick="setTheme('neon-purple')" style="background: #a855f7;"></div>
+                </div>
+            </div>
+            <div id="adminSection" class="hidden">
+                <div style="color: var(--gold); padding: 16px 16px 8px;">АДМИН-ПАНЕЛЬ</div>
+                <div class="settings-item" onclick="showAdminPanel()">
+                    <span><i class="fas fa-crown" style="color: var(--gold);"></i> Управление</span>
+                    <span style="color: var(--text2);">галочки, звёзды</span>
+                </div>
+            </div>
+            <div class="settings-item" onclick="logout()"><span>Выйти</span><i class="fas fa-sign-out-alt" style="color: #ff3b30;"></i></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА АДМИНКИ -->
+    <div id="adminModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 style="color: var(--text);"><i class="fas fa-crown" style="color: var(--gold);"></i> Админ-панель</h2>
+            <div style="background: var(--bg3); padding: 12px; border-radius: 12px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text2);">Пользователей:</span>
+                    <span style="color: var(--text); font-weight: 600;" id="statsUsers">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text2);">Сообщений:</span>
+                    <span style="color: var(--text); font-weight: 600;" id="statsMessages">0</span>
+                </div>
+            </div>
+
+            <h3 style="color: var(--text); margin-bottom: 10px;">✅ Выдать галочку</h3>
+            <select id="verifySelect"></select>
+            <button onclick="verifyUser()">Подтвердить</button>
+
+            <h3 style="color: var(--text); margin: 20px 0 10px;">⭐ Выдать звёзды</h3>
+            <select id="starsSelect"></select>
+            <input type="number" id="starsAmount" placeholder="Количество">
+            <button class="gold-btn" onclick="giveStars()">Выдать</button>
+
+            <h3 style="color: var(--text); margin: 20px 0 10px;">👑 Назначить админа</h3>
+            <select id="adminSelect"></select>
+            <button class="gold-btn" onclick="makeAdmin()">Назначить</button>
+
+            <div style="text-align: center; margin-top: 20px; color: var(--text2); cursor: pointer;" onclick="closeModal()">Закрыть</div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ТВОЙ FIREBASE ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAywPbtEKtCASciyVxL-mpEolL4YJlJ7YU",
+            authDomain: "security-message-df5c4.firebaseapp.com",
+            projectId: "security-message-df5c4",
+            storageBucket: "security-message-df5c4.firebasestorage.app",
+            messagingSenderId: "936862359256",
+            appId: "1:936862359256:web:cccb8f8d3c0bb899c881ad",
+            measurementId: "G-SYB98C8REE"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ==================== ПЕРЕМЕННЫЕ ====================
+        let currentUser = null;
+        let currentChat = null;
+        let users = [];
+        let messages = {};
+
+        // ==================== ЗАГРУЗКА ДАННЫХ ====================
+        async function loadUsers() {
+            const snap = await db.collection('users').get();
+            users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+
+        async function loadMessages() {
+            const snap = await db.collection('messages').get();
+            messages = {};
+            snap.docs.forEach(d => {
+                const data = d.data();
+                if (!messages[data.chat]) messages[data.chat] = [];
+                messages[data.chat].push(data);
+            });
+        }
+
+        // ==================== АВТОРИЗАЦИЯ ====================
+        window.showRegister = () => {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        };
+
+        window.showLogin = () => {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        };
+
+        window.register = async () => {
+            const name = document.getElementById('regName').value.trim();
+            let username = document.getElementById('regUsername').value.trim().replace('@', '');
+            const pass = document.getElementById('regPassword').value.trim();
+            const bio = document.getElementById('regBio').value.trim() || 'Привет!';
+
+            if (!name || !username || !pass) return alert('Заполни всё');
+
+            await loadUsers();
+            if (users.find(u => u.username === username)) return alert('Юзернейм занят');
+
+            const isAdmin = (username === 'sergo' || username === 'attackmonov');
+            const newUser = {
+                name, username, password: pass, isAdmin, isVerified: isAdmin,
+                balance: isAdmin ? 500 : 0, avatar: name[0].toUpperCase(), bio,
+                online: true, lastSeen: new Date().toISOString()
+            };
+
+            const doc = await db.collection('users').add(newUser);
+            newUser.id = doc.id;
+            currentUser = newUser;
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+
+            await loadUsers();
+            await loadMessages();
+            renderUsers();
+            updateProfile();
+        };
+
+        window.login = async () => {
+            const input = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+
+            await loadUsers();
+            let user = users.find(u => (u.username === input || u.name === input) && u.password === pass);
+
+            if (!user) return alert('Неверно');
+
+            currentUser = user;
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+
+            await loadMessages();
+            renderUsers();
+            updateProfile();
+        };
+
+        // ==================== ПОИСК И СПИСОК ЛЮДЕЙ ====================
+        function renderUsers() {
+            const list = document.getElementById('usersList');
+            list.innerHTML = '';
+
+            const other = users.filter(u => u.username !== currentUser?.username);
+
+            if (other.length === 0) {
+                list.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text2);">👋 Пока никого нет</div>';
+                return;
+            }
+
+            other.forEach(u => {
+                list.innerHTML += `
+                    <div class="user-item" onclick="openChat('${u.username}')">
+                        <div class="avatar">${u.avatar || u.name[0].toUpperCase()}
+                            ${u.isVerified ? '<i class="fas fa-check-circle verified" style="position:absolute; bottom:-2px; right:-2px;"></i>' : ''}
+                            ${u.online ? '<span class="online"></span>' : ''}
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name">${u.name} ${u.isAdmin ? '<span class="badge">ADMIN</span>' : ''}</div>
+                            <div class="user-username">@${u.username}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.searchUsers = () => {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (!query) return renderUsers();
+
+            const filtered = users.filter(u => 
+                u.username !== currentUser?.username && 
+                (u.name.toLowerCase().includes(query) || u.username.toLowerCase().includes(query))
+            );
+
+            const list = document.getElementById('usersList');
+            list.innerHTML = '';
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text2);">❌ Ничего нет</div>';
+                return;
+            }
+
+            filtered.forEach(u => {
+                list.innerHTML += `<div class="user-item" onclick="openChat('${u.username}')"><div class="avatar">${u.avatar || u.name[0]}</div><div class="user-info"><div class="user-name">${u.name}</div><div class="user-username">@${u.username}</div></div></div>`;
+            });
+        };
+
+        window.switchTab = (tab, el) => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+
+            if (tab === 'users') {
+                document.getElementById('usersList').classList.remove('hidden');
+                document.getElementById('chatsList').classList.add('hidden');
+                renderUsers();
+            } else {
+                document.getElementById('usersList').classList.add('hidden');
+                document.getElementById('chatsList').classList.remove('hidden');
+                renderChats();
+            }
+        };
+
+        // ==================== ЧАТЫ ====================
+        function renderChats() {
+            const list = document.getElementById('chatsList');
+            list.innerHTML = '';
+
+            const partners = new Set();
+            Object.values(messages).forEach(msgs => {
+                msgs.forEach(m => {
+                    if (m.from === currentUser.username) partners.add(m.to);
+                    if (m.to === currentUser.username) partners.add(m.from);
+                });
+            });
+
+            const chatUsers = users.filter(u => partners.has(u.username) && u.username !== currentUser.username);
+
+            if (chatUsers.length === 0) {
+                list.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text2);;">💬 Нет чатов</div>';
+                return;
+            }
+
+            chatUsers.forEach(u => {
+                list.innerHTML += `
+                    <div class="user-item" onclick="openChat('${u.username}')">
+                        <div class="avatar">${u.avatar || u.name[0]}</div>
+                        <div class="user-info">
+                            <div class="user-name">${u.name}</div>
+                            <div class="user-username">@${u.username}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.openChat = (username) => {
+            const user = users.find(u => u.username === username);
+            if (!user) return;
+
+            currentChat = username;
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('chatScreen').classList.remove('hidden');
+
+            document.getElementById('chatName').innerText = user.name;
+            document.getElementById('chatAvatar').innerText = user.avatar || user.name[0];
+            renderMessages();
+        };
+
+        window.sendMessage = async () => {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text || !currentChat) return;
+
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const msg = {
+                chat: [currentUser.username, currentChat].sort().join('_'),
+                from: currentUser.username,
+                to: currentChat,
+                text,
+                time,
+                timestamp: Date.now()
+            };
+
+            await db.collection('messages').add(msg);
+            await loadMessages();
+            input.value = '';
+            renderMessages();
+        };
+
+        function renderMessages() {
+            const container = document.getElementById('messages');
+            container.innerHTML = '';
+
+            const chatId = [currentUser.username, currentChat].sort().join('_');
+            const msgs = messages[chatId] || [];
+            msgs.sort((a, b) => a.timestamp - b.timestamp);
+
+            msgs.forEach(m => {
+                const isMe = m.from === currentUser.username;
+                container.innerHTML += `
+                    <div class="message ${isMe ? 'outgoing' : ''}">
+                        ${m.text}
+                        <div class="message-time">${m.time}</div>
+                    </div>
+                `;
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.closeChat = () => {
+            document.getElementById('chatScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            renderChats();
+        };
+
+        // ==================== ПРОФИЛЬ ====================
+        window.openProfile = () => {
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('profileScreen').classList.remove('hidden');
+            updateProfile();
+        };
+
+        window.closeProfile = () => {
+            document.getElementById('profileScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+        };
+
+        function updateProfile() {
+            if (!currentUser) return;
+            document.getElementById('profileName').innerHTML = currentUser.name + (currentUser.isVerified ? ' <i class="fas fa-check-circle" style="color: var(--accent);"></i>' : '');
+            document.getElementById('profileUsername').innerText = '@' + currentUser.username;
+            document.getElementById('profileBio').innerText = currentUser.bio || 'Привет!';
+            document.getElementById('balance').innerText = currentUser.balance || 0;
+            document.getElementById('settingsName').innerText = currentUser.name;
+            document.getElementById('settingsUsername').innerText = '@' + currentUser.username;
+            document.getElementById('settingsBio').innerText = currentUser.bio || 'Привет!';
+            document.getElementById('profileAvatar').innerText = currentUser.avatar || currentUser.name[0].toUpperCase();
+            if (currentUser.isVerified) document.getElementById('verifiedBadge').classList.remove('hidden');
+            else document.getElementById('verifiedBadge').classList.add('hidden');
+        }
+
+        window.changeName = async () => {
+            const n = prompt('Новое имя:', currentUser.name);
+            if (!n) return;
+            await db.collection('users').doc(currentUser.id).update({ name: n.trim(), avatar: n[0].toUpperCase() });
+            currentUser.name = n.trim();
+            currentUser.avatar = n[0].toUpperCase();
+            await loadUsers();
+            updateProfile();
+            renderUsers();
+        };
+
+        window.changeUsername = async () => {
+            const nu = prompt('Новый @юзернейм (без @):', currentUser.username);
+            if (!nu) return;
+            const username = nu.trim().replace('@', '');
+            if (users.find(u => u.username === username && u.id !== currentUser.id)) return alert('Занят');
+            await db.collection('users').doc(currentUser.id).update({ username });
+            currentUser.username = username;
+            await loadUsers();
+            updateProfile();
+            renderUsers();
+        };
+
+        window.changeBio = async () => {
+            const b = prompt('О себе:', currentUser.bio);
+            if (b === null) return;
+            await db.collection('users').doc(currentUser.id).update({ bio: b });
+            currentUser.bio = b;
+            updateProfile();
+        };
+
+        window.changeAvatar = () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = async (ev) => {
+                        await db.collection('users').doc(currentUser.id).update({ avatar: ev.target.result });
+                        currentUser.avatar = ev.target.result;
+                        updateProfile();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        };
+
+        // ==================== НАСТРОЙКИ ====================
+        window.openSettings = () => {
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('settingsScreen').classList.remove('hidden');
+
+            if (currentUser?.username === 'sergo' || currentUser?.username === 'attackmonov') {
+                document.getElementById('adminSection').classList.remove('hidden');
+            } else {
+                document.getElementById('adminSection').classList.add('hidden');
+            }
+        };
+
+        window.closeSettings = () => {
+            document.getElementById('settingsScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+        };
+
+        window.setTheme = (theme) => {
+            document.body.className = '';
+            document.body.classList.add(`theme-${theme}`);
+            localStorage.setItem('theme', theme);
+        };
+
+        // ==================== АДМИНКА ====================
+        window.showAdminPanel = () => {
+            document.getElementById('statsUsers').innerText = users.length;
+            let total = 0;
+            Object.values(messages).forEach(m => total += m.length);
+            document.getElementById('statsMessages').innerText = total;
+
+            const selects = ['verifySelect', 'starsSelect', 'adminSelect'];
+            selects.forEach(id => {
+                const s = document.getElementById(id);
+                s.innerHTML = '<option value="">Выбери</option>';
+                users.filter(u => u.id !== currentUser.id).forEach(u => {
+                    s.innerHTML += `<option value="${u.id}">${u.name} (@${u.username})</option>`;
+                });
+            });
+
+            document.getElementById('adminModal').classList.remove('hidden');
+        };
+
+        window.verifyUser = async () => {
+            const id = document.getElementById('verifySelect').value;
+            if (!id) return alert('Выбери');
+            await db.collection('users').doc(id).update({ isVerified: true });
+            await loadUsers();
+            alert('✅ Готово');
+            closeModal();
+        };
+
+        window.giveStars = async () => {
+            const id = document.getElementById('starsSelect').value;
+            const am = parseInt(document.getElementById('starsAmount').value);
+            if (!id || !am) return alert('Выбери и укажи сумму');
+            const u = users.find(u => u.id === id);
+            await db.collection('users').doc(id).update({ balance: (u.balance || 0) + am });
+            await loadUsers();
+            alert(`⭐ Выдано ${am}`);
+            closeModal();
+        };
+
+        window.makeAdmin = async () => {
+            const id = document.getElementById('adminSelect').value;
+            if (!id) return alert('Выбери');
+            await db.collection('users').doc(id).update({ isAdmin: true });
+            await loadUsers();
+            alert('👑 Готово');
+            closeModal();
+        };
+
+        window.closeModal = () => {
+            document.getElementById('adminModal').classList.add('hidden');
+        };
+
+        window.logout = () => {
+            currentUser = null;
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('settingsScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            showLogin();
+        };
+
+        // ==================== СТАРТ ====================
+        (async () => {
+            const saved = localStorage.getItem('theme') || 'neon-blue';
+            setTheme(saved);
+
+            await loadUsers();
+            await loadMessages();
+
+            if (!users.find(u => u.username === 'sergo')) {
+                await db.collection('users').add({
+                    name: 'Sergo', username: 'sergo', password: '2022',
+                    isAdmin: true, isVerified: true, balance: 500,
+                    avatar: 'S', bio: 'Главный админ', online: false,
+                    lastSeen: new Date().toISOString()
+                });
+            }
+
+            if (!users.find(u => u.username === 'attackmonov')) {
+                await db.collection('users').add({
+                    name: 'Attackmonov', username: 'attackmonov', password: '2022',
+                    isAdmin: true, isVerified: true, balance: 500,
+                    avatar: 'A', bio: 'Админ', online: false,
+                    lastSeen: new Date().toISOString()
+                });
+            }
+
+            await loadUsers();
+        })();
+    </script>
+</body>
+</html>
